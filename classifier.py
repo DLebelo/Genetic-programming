@@ -2,7 +2,7 @@
 
    A 784 -> 30 -> 10 fully-connected network that classifies MNIST handwritten
    digits. Trained with mini-batch stochastic gradient descent and backpropagation, 
-   implemented by hand: ReLU hidden layer, sigmoid output, cross-entropy cost.
+   implemented by hand: ReLU hidden layer, softmax output, cross-entropy cost.
    Reaches ~96% test accuracy."""
 
 
@@ -11,12 +11,10 @@ import numpy as np
 import argparse
 from mnist_loader import load_mnist
 
-def sigmoid(z):
-    return 1 / (1 + np.exp(-z))
-
-def sigmoid_prime(z):
-    s = sigmoid(z)
-    return s * (1 - s)
+# Fixed seed for the noise baseline, separate from --seed 
+# Every trained net is scored on the same 1000 noise images 
+# The number is reproducible.
+NOISE_SEED = 0
 
 def relu(z):
     return np.maximum(0, z)
@@ -113,15 +111,18 @@ if __name__ == "__main__":
     labels = np.array([label for x, label in test_data])
     correct = predictions == labels
     accuracy = correct.mean()
-    
-    noise = np.random.rand(1000, 784)
+
+
+    noise = np.random.default_rng(NOISE_SEED).random((1000, 784))
     noise_probs = predict_proba(params=loaded_params, images=noise)
     noise_confidence = noise_probs.max(axis=1)
     average_confidence = noise_confidence.mean()
+    # See what number noise is biased on
+    noise_classes = np.bincount(noise_probs.argmax(axis=1), minlength=10)
 
     print(f"Test accuracy: {accuracy * 100:.2f}%\nNoise baseline : {average_confidence * 100:.2f}%")
     
-
+    print(f"Noise lands in classes 0-9: {noise_classes.tolist()}")
 
 
 
