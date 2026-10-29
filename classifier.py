@@ -13,7 +13,7 @@ from mnist_loader import load_mnist
 
 # Fixed seed for the noise baseline, separate from --seed 
 # Every trained net is scored on the same 1000 noise images 
-# The number is reproducible.
+# The number is reproducible
 NOISE_SEED = 0
 
 def relu(z):
@@ -101,7 +101,7 @@ if __name__ == "__main__":
     
     path = os.path.join(os.path.dirname(__file__), "models", f"net_seed{args.seed}.npz")
     
-    # Save the trained weights so the visualizer can load them without retraining.
+    # Save the trained weights so the visualizer can load them without retraining
     np.savez(path, W1=W1, b1=b1, W2=W2, b2=b2)
     print(f"saved weights: {path}")
 
