@@ -14,6 +14,22 @@ def to_judge_input(genome):
     return genome / 255
 
 # mutate will go here
+def mutate(genome, rng, rate=0.1, strength=40):
+    # Which genes change?
+    mask = rng.random(genome.size) < rate
+
+    # How much should the selected genes change?
+    steps = rng.normal(0, strength, size=genome.size)
+
+    # Apply mutation 
+    child = genome + mask * steps
+    child = np.clip(child, 0, 255)
+    child = np.rint(child).astype(int)
+
+    return child
+
+
+
 
 if __name__ == "__main__":
     g1 = random_genome(np.random.default_rng(42))
@@ -40,10 +56,58 @@ if __name__ == "__main__":
     assert white.min() == 1.0 and white.max() == 1.0
     print("Genome tests pass")
 
-    fig, axis = plt.subplots(1, 2)
-    axis[0].imshow(to_image(g), cmap="gray", vmin=0, vmax=255)
-    axis[0].set_title("Fixed scale")
 
-    axis[1].imshow(to_image(g), cmap="gray")
-    axis[1].set_title("Automatic scale")
-    plt.show()
+    parent = np.array([10, 200, 50, 255, 0, 128, 90, 30])
+    p_alias = parent.copy()
+    rng1 = np.random.default_rng(0)
+    rng2 = np.random.default_rng(0)
+
+    child1 = mutate(genome=parent, 
+                 rng=rng1, 
+                 rate=0.3, 
+                 strength=40)
+    child2 = mutate(genome=parent, 
+                 rng=rng2, 
+                 rate=0.3, 
+                 strength=40)
+    assert np.array_equal(child1, child2)
+
+    child = mutate(genome=parent, 
+                     rng=rng1, 
+                     rate=0.0, 
+                     strength=40)
+    assert np.array_equal(parent, child) and child is not parent
+    assert np.array_equal(parent, p_alias)
+    
+    child = mutate(genome=parent, 
+                         rng=rng1, 
+                         rate=1.0, 
+                         strength=1000)
+    assert child.min() >= 0 and child.max() <= 255
+    assert not np.array_equal(child, parent)
+
+    print("All mutation tests pass")
+
+    parent = random_genome(rng=np.random.default_rng(0))
+    child1 = mutate(genome=parent, 
+                             rng=rng1, 
+                             rate=0.01, 
+                             strength=40)
+    child2 = mutate(genome=parent, 
+                             rng=rng1, 
+                             rate=0.1, 
+                             strength=40)
+    child3 = mutate(genome=parent, 
+                             rng=rng1, 
+                             rate=0.5, 
+                             strength=40)
+    genomes = [parent, child1, child2, child3]
+    titles = ["parent", "rate 0.01", "rate 0.1", "rate 0.5"]
+    fig, axes = plt.subplots(1, 4, figsize=(10, 3)) # 1 row, 4 plots
+
+    for ax, genome, title in zip(axes, genomes, titles):
+        ax.imshow(to_image(genome), cmap="gray", vmin=0, vmax=255)
+        ax.set_title(title)
+        ax.axis("off")
+    plt.savefig("genome_test.png")
+    plt.close(fig)
