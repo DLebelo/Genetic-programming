@@ -7,6 +7,12 @@ def random_genome(rng):
 def random_population(rng, n):
     return rng.integers(0, 256, size=(n, 784))
 
+def random_population_mixed(rng, n):
+    # n genomes each with its own ink density
+    ink = rng.random((n, 1)) # One density per genome in [0, 1)
+    keep = rng.random((n, 784)) < ink # True = this pixel keeps its value
+    return rng.integers(0, 256, size=(n, 784)) * keep
+
 def to_image(genome):
     return genome.reshape(28, 28)
 
@@ -56,6 +62,15 @@ if __name__ == "__main__":
     assert white.min() == 1.0 and white.max() == 1.0
     print("Genome tests pass")
 
+    a = random_population_mixed(np.random.default_rng(42), 200)
+    b = random_population_mixed(np.random.default_rng(42), 200)
+    
+    assert np.array_equal(a, b) # same seed, same population
+    assert a.shape == (200, 784) and a.min() >= 0 and a.max() <= 255
+    
+    ink_per_genome = (a > 0).mean(axis=1) # fraction of non-zero pixels
+    assert ink_per_genome.max() - ink_per_genome.min() > 0.5 # densities really differ
+    print("Mixed population tests pass")
 
     parent = np.array([10, 200, 50, 255, 0, 128, 90, 30])
     p_alias = parent.copy()

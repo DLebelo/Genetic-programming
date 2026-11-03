@@ -1,4 +1,4 @@
-from genome import to_image, to_judge_input, mutate, random_population
+from genome import to_image, to_judge_input, mutate, random_population_mixed
 from classifier import predict_proba, load_net
 import numpy as np
 
@@ -30,7 +30,7 @@ def score(params, children):
 
 def run(params, rng, n_steps, batch_size):
     genomes, scores = new_archive()
-    children = random_population(rng, n=batch_size)
+    children = random_population_mixed(rng, n=batch_size)
     child_scores = score(params, children)
     place(genomes, scores, children, child_scores)
 
