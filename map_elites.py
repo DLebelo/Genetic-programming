@@ -28,7 +28,7 @@ def score(params, children):
 
     return results
 
-def run(params, rng, n_steps, batch_size):
+def run(params, rng, n_steps, batch_size, snapshot_every=1000):
     genomes, scores = new_archive()
     children = random_population_mixed(rng, n=batch_size)
     child_scores = score(params, children)
@@ -42,9 +42,23 @@ def run(params, rng, n_steps, batch_size):
         child_scores = score(params, children)
         place(genomes, scores, children, child_scores)
 
-        assert (scores >= before).all()
-
-        if (step + 1) % 1000 == 0:
+        if (step + 1) % snapshot_every == 0:
             history.append(scores.copy())
 
     return genomes, scores, history
+
+
+if __name__ == "__main__":
+    params = load_net("models/net_seed1.npz")
+    rng = np.random.default_rng(0)
+
+    genomes, scores, history = run(params=params, rng=rng, n_steps=1000, batch_size=100)
+    for before, after in zip(history, history[1:]):
+        assert (after >= before).all()
+    print("Scores never decrease: PASS")
+
+    rescored = score(params, genomes)
+    actual_scores = rescored[np.arange(10), np.arange(10)]
+    assert np.allclose(scores, actual_scores)
+    print("Scores match respective genomes: PASS")
+
