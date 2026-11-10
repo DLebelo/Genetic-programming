@@ -3,9 +3,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 @dataclass(frozen=True)
 class Genome:
-    activation: str
-    x_weight: float 
-    y_weight: float
+    nodes: tuple[tuple[int, str], ...]
+    connections: tuple[tuple[int, int, float], ...]
 
 xs = np.linspace(-1, 1, 28)
 ys = np.linspace(-1, 1, 28)
@@ -20,7 +19,7 @@ ACTIVATIONS = {
         lambda v: (v + 1) / 2,
     ),
     "sigmoid": (
-        lambda z: 1 / (1 + np.exp(-z)),
+        lambda z: 1 / (1 + np.exp(-np.clip(z, -500, 500))), # np.clip is to account for overflow
         lambda v: v,
     ),
     "gaussian": (
@@ -34,15 +33,29 @@ ACTIVATIONS = {
 }
 
 def render(genome):
-    z = genome.x_weight * X + genome.y_weight * Y
-    fn, to01 = ACTIVATIONS[genome.activation]
-    values = to01(fn(z))
-    return np.rint(values * 255).astype(int)
+    values = {0: X, 1: Y}
+
+    for node_id, activation in genome.nodes:
+        z = np.zeros_like(X)
+
+        for src, dst, weight in genome.connections:
+            if dst == node_id:
+                z += weight * values[src]
+
+        fn, _ = ACTIVATIONS[activation]
+        values[node_id] = fn(z)
+
+    output_activation = genome.nodes[-1][1]
+    _, to01 = ACTIVATIONS[output_activation]
+
+    return np.rint(to01(values[2]) * 255).astype(int)
 
 def random_genome(rng, sigma):
     activation = rng.choice(list(ACTIVATIONS))
     w1, w2 = rng.normal(0, sigma, size=2)
-    return Genome(str(activation), float(w1), float(w2))
+    nodes = ((2, str(activation)),)
+    connections = ((0, 2, float(w1)), (1, 2, float(w2)))
+    return Genome(nodes=nodes, connections=connections)
 
 if __name__ == "__main__":
     # The greater the number, the better the patterns. 
@@ -58,7 +71,7 @@ if __name__ == "__main__":
             img = render(g)
             ax = axes[row, col]
             ax.imshow(img.reshape(28, 28), cmap="gray", vmin=0, vmax=255)
-            ax.set_title(g.activation, fontsize=8)
+            ax.set_title(g.nodes[-1][1], fontsize=8)
             ax.axis("off")
     fig.tight_layout()
     fig.savefig("cppn_grid.png", dpi=100)
