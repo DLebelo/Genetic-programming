@@ -1,12 +1,16 @@
+# Experiment 1: Direct mutation vs cppn-based mutation under same MAP-Elites and judge
+
 from genome import random_population_mixed, mutate as direct_mutate
 from cppn import random_genome, mutate as cppn_mutate, render as cppn_render
 from map_elites import run
 from classifier import load_net
+from viz import draw_grid
 import numpy as np
 
-N_STEPS = 1000
+
+N_STEPS = 300
 BATCH = 100
-SNAPSHOT_EVERY = 10
+SNAPSHOT_EVERY = 1
 SEEDS = [0, 1, 2]
 PARAMS = load_net("models/net_seed1.npz")
 
@@ -40,25 +44,28 @@ if __name__ == "__main__":
                                            snapshot_every=SNAPSHOT_EVERY)
             history = np.array(history)
             results[name][seed] = (genomes, scores, history)
+            if seed == 0:
+                draw_grid(genomes, scores, render, f"{name} seed {seed}", f"e1_{name}_seed0.png")
             high_confidence_count = np.sum(scores >= 0.99)
 
             print(f"{name} seed {seed}: {high_confidence_count}/10 shelves")
 
-            first_hits = []
-            for shelf in range(10):
-                shelf_history = history[:, shelf]
-                hits = np.where(shelf_history >= 0.99)[0]
+            for bar in (0.99, 0.999):
+                first_hits = []
+                for shelf in range(10):
+                    shelf_history = history[:, shelf]
+                    hits = np.where(shelf_history >= bar)[0]
                 
-                if len(hits) > 0:
-                    first_hit = hits[0]
-                    evaluations = BATCH + first_hit * SNAPSHOT_EVERY * BATCH
-                    first_hits.append(evaluations)
-                else:
-                    first_hits.append(None)
+                    if len(hits) > 0:
+                        first_hit = hits[0]
+                        evaluations = BATCH + first_hit * SNAPSHOT_EVERY * BATCH
+                        first_hits.append(int(evaluations))
+                    else:
+                        first_hits.append(None)
 
-            print(f"{name} seed {seed}: first >= 0.99 = {first_hits}")
+                print(f"{name} seed {seed}: first >= {bar} = {first_hits}")
 
-           
+            
             
 
             
