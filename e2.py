@@ -1,3 +1,6 @@
+# Experiment 2: MAP-Elites vs single-target search at the same budget
+# MAP-Elites searches all 10 digits at once. Single target searches one at a time
+# Both encodings (direct, CPPN) on seeds 0-4 against judge net_seed1
 import time
 import numpy as np
 from e1 import direct_init, direct_render, cppn_init, PARAMS

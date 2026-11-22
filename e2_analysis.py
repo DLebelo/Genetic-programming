@@ -1,3 +1,6 @@
+"""Reads e2_results.npz and compares MAP-Elites with single-target search
+   For each encoding, bar (0.99 and 0.999) and seed, prints the grid cost: the evaluations 
+   needed until all 10 digits reach the bar."""
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -9,7 +12,7 @@ data = np.load("e2_results.npz")
 def cost(curve, bar):
     # evals until the curve first reaches the bar (curve[k] = score after 100 + 100*k evals)
     hits = np.flatnonzero(curve >= bar)
-    return None if len(hits) == 0 else BATCH + BATCH * int(hits[0])
+    return None if len(hits) == 0 else BATCH + BATCH * int(hits[0]) # None means bar confidence was never reached
 
 for enc in ("direct", "cppn"):
     for bar in BARS:
