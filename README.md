@@ -1,10 +1,3 @@
----
-tags:
-- mnist
-- numpy
-- map-elites
-- genetic-programming
----
 # Fooling Images
 
 Evolving images that a digit classifier is 99% sure are digits, even though they don't look like any.
